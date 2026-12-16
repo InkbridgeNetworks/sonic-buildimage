@@ -277,6 +277,13 @@ class DeviceDataManager:
     @classmethod
     @utils.read_only_cache()
     def get_fan_count(cls):
+        if not cls.is_fan_hotswapable():
+            # Avoid races with hw-management, and take the fan count directly from platform.json.
+            from sonic_py_common import device_info
+            platform_path = device_info.get_path_to_platform_dir()
+            platform_json_path = os.path.join(platform_path, 'platform.json')
+            platform_data = utils.load_json_file(platform_json_path)
+            return sum(len(drawer['fans']) for drawer in platform_data['chassis']['fan_drawers'])
         return len(glob.glob('/run/hw-management/thermal/fan*_speed_get'))
 
     @classmethod
