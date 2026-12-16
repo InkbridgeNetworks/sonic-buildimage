@@ -1238,6 +1238,8 @@ install_pip_package {{mlnx_platform_api_py3_wheel_path}}
 # Install service that manages Nvidia specific shared storage
 sudo cp platform/mellanox/nv-syncd-shared/nv-syncd-shared.service $FILESYSTEM_ROOT_USR_LIB_SYSTEMD_SYSTEM/
 sudo LANG=C chroot $FILESYSTEM_ROOT systemctl enable nv-syncd-shared
+# The pmon and syncd containers mount /tmp/nv-syncd-shared. Exclude the directory from the periodic cleanup of /tmp.
+sudo bash -c "echo 'x /tmp/nv-syncd-shared' > $FILESYSTEM_ROOT/etc/tmpfiles.d/nv-syncd-shared.conf"
 
 # Install required packages specific for mellanox platform
 sudo LANG=C DEBIAN_FRONTEND=noninteractive chroot $FILESYSTEM_ROOT apt-get -y install minicom xmlstarlet
